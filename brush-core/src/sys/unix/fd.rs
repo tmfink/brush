@@ -8,11 +8,16 @@ cfg_if::cfg_if! {
     if #[cfg(target_os = "linux")] {
         const FD_DIR_PATH: &str = "/proc/self/fd";
     } else if #[cfg(any(
+        // based on proc(5) man page
+        const FD_DIR_PATH: &str = "/proc/self/fd";
+    } else if #[cfg(any(
+            target_os = "dragonfly",
             target_os = "freebsd",
             target_os = "macos",
             target_os = "netbsd",
             target_os = "openbsd"
         ))] {
+        // based on fd(4) man page
         const FD_DIR_PATH: &str = "/dev/fd";
     } else {
         pub fn iter_fds()
@@ -28,6 +33,7 @@ cfg_if::cfg_if! {
 /// If the platform does not support enumerating file descriptors, an empty iterator
 /// is returned. This function will skip any file descriptors that cannot be opened.
 #[cfg(any(
+    target_os = "dragonfly",
     target_os = "freebsd",
     target_os = "linux",
     target_os = "macos",
